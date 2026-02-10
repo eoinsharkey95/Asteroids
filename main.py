@@ -2,6 +2,8 @@ import pygame
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT, PLAYER_RADIUS, LINE_WIDTH
 from logger import log_state
 from player import Player
+from asteroid import Asteroid
+from asteroidfield import AsteroidField
 
 def main():
     pygame.init()               # Initialize all imported pygame modules
@@ -10,12 +12,17 @@ def main():
 
     updatable = pygame.sprite.Group()     # Create an empty group for updatable sprites
     drawable = pygame.sprite.Group()      # Create an empty group for drawable sprites
+    asteroids = pygame.sprite.Group()     # Create an empty group for asteroid sprites
 
-    Player.containers = (updatable, drawable)   # Add the Player class to the groups
+    Player.containers = (updatable, drawable)               # Add the Player class to the groups
+    Asteroid.containers = (asteroids, updatable, drawable)  # Add the Asteroid class to the groups
+    AsteroidField.containers = (updatable)                  # Add the AsteroidField class to the updatable group
     
-    player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)  # Create a player instance at the center of the screen
-
-    screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
+    player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)            # Create a player instance at the center of the screen
+    asteroid_field = AsteroidField()                                # Create an instance of the AsteroidField class 
+    
+    screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT)) # Create a window with the specified width and height
+   
 
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
     print(f"Screen width: {SCREEN_WIDTH}") 
