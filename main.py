@@ -23,7 +23,10 @@ def main():
                 return
         
         screen.fill((0, 0, 0))              # Clear the screen with black
+
+        player.update(dt)                   # Update the player's state
         player.draw(screen)                 # Draw the player on the screen
+
         milliseconds = clock.tick(60)       # Limit the frame rate to 60 FPS
         dt = milliseconds / 1000.0          # Get the time since the last tick in seconds
         #print(f"dt = {dt}")
