@@ -11,3 +11,4 @@ wheels/
 
 # User entry files
 game_state.jsonl
+game_events.jsonl

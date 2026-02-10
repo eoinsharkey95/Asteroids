@@ -1,6 +1,7 @@
 import pygame
+import sys
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT, PLAYER_RADIUS, LINE_WIDTH
-from logger import log_state
+from logger import log_state, log_event
 from player import Player
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
@@ -37,6 +38,11 @@ def main():
         screen.fill((0, 0, 0))              # Clear the screen with black
 
         updatable.update(dt)                # Update the updatables group members state
+        for asteroid in asteroids:              # Check for collisions between the player and each asteroid
+            if player.collides_with(asteroid):
+                log_event("player_hit")
+                print("Game over!")
+                sys.exit()                       # Exit the game if a collision is detected
         for drawables in drawable:          # Iterate through the drawables group
             drawables.draw(screen)          # Draw each group member on the screen
 
