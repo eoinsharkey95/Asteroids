@@ -7,6 +7,7 @@ from asteroid import Asteroid
 from asteroidfield import AsteroidField
 from shot import Shot
 from counter import Counter
+from flashingtext import FlashingText
 
 def main():
     pygame.init()               # Initialize all imported pygame modules
@@ -24,6 +25,7 @@ def main():
     AsteroidField.containers = (updatable)                  # Add the AsteroidField class to the updatable group
     Shot.containers = (shots, updatable, drawable)          # Add the Shot class to the respective groups
     Counter.containers = (drawable)                         # Add UI Features class to respective groups
+    FlashingText.containers = (updatable, drawable)
 
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)    # Create a player instance at the center of the screen
     asteroid_field = AsteroidField()                        # Create an instance of the AsteroidField class 
@@ -37,6 +39,10 @@ def main():
         SCREEN_HEIGHT - 3* BOX_HEIGHT / 2 - 2 * EDGE_OFFSET,
         "LIVES", 3
     )
+    immunity = FlashingText(                                # Create an instance of the Immunity alert
+        SCREEN_WIDTH / 2,
+        SCREEN_HEIGHT / 2,
+        "Immune", 0.1, IMMUNITY_TIME)
     
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT)) # Create a window with the specified width and height
    
@@ -63,6 +69,7 @@ def main():
                     if lives.number > 1:
                         lives.decrease()
                         dt_lives = IMMUNITY_TIME
+                        immunity.activate()
                     else:
                         print(f"Game over! Score was {score.message}")
                         sys.exit()                      # Exit the game if a collision is detected
@@ -78,8 +85,7 @@ def main():
 
         milliseconds = clock.tick(60)           # Limit the frame rate to 60 FPS
         dt = milliseconds / 1000.0              # Get the time since the last tick in seconds
-        dt_lives -= dt
-        print(f"dt_lives = {dt_lives}")
+        dt_lives -= dt                          # Update immunity counter
         pygame.display.flip()                   # Update the display
 
     

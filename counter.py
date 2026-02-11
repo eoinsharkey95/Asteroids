@@ -13,7 +13,7 @@ class Counter(TextRender):
         self.number = start_value
         self.message = str(self.number)
         self.title = title
-        pass
+        
 
     def increase(self):
         self.number += 1
@@ -27,6 +27,7 @@ class Counter(TextRender):
         pygame.draw.rect(screen, (225, 225, 225), super().rectangle(), LINE_WIDTH)
         super().text(screen, self.message, MAJOR_TEXT_SIZE, (0, 10))
         super().text(screen,self.title, MINOR_TEXT_SIZE, (0, -25))
+        
 
     def update(self, dt):
         pass
