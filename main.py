@@ -5,6 +5,7 @@ from logger import log_state, log_event
 from player import Player
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
+from shot import Shot
 
 def main():
     pygame.init()               # Initialize all imported pygame modules
@@ -14,11 +15,13 @@ def main():
     updatable = pygame.sprite.Group()     # Create an empty group for updatable sprites
     drawable = pygame.sprite.Group()      # Create an empty group for drawable sprites
     asteroids = pygame.sprite.Group()     # Create an empty group for asteroid sprites
+    shots = pygame.sprite.Group()         # Create an empty group for shot sprites
 
     Player.containers = (updatable, drawable)               # Add the Player class to the groups
-    Asteroid.containers = (asteroids, updatable, drawable)  # Add the Asteroid class to the groups
+    Asteroid.containers = (asteroids, updatable, drawable)  # Add the Asteroid class to respective groups
     AsteroidField.containers = (updatable)                  # Add the AsteroidField class to the updatable group
-    
+    Shot.containers = (shots, updatable, drawable)          # Add the Shot class to the respective groups
+
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)            # Create a player instance at the center of the screen
     asteroid_field = AsteroidField()                                # Create an instance of the AsteroidField class 
     
