@@ -35,24 +35,31 @@ def main():
     while True:
         log_state()
         for event in pygame.event.get():
-            if event.type == pygame.QUIT:   # Handle window close event
+            if event.type == pygame.QUIT:                       # Handle window close event
                 return
-        
-        screen.fill((0, 0, 0))              # Clear the screen with black
+            elif pygame.key.get_pressed()[pygame.K_ESCAPE]:     # Handle escape key press event
+                return
 
-        updatable.update(dt)                # Update the updatables group members state
+        screen.fill((0, 0, 0))                  # Clear the screen with black
+
+        updatable.update(dt)                    # Update the updatables group members state
         for asteroid in asteroids:              # Check for collisions between the player and each asteroid
             if player.collides_with(asteroid):
                 log_event("player_hit")
                 print("Game over!")
-                sys.exit()                       # Exit the game if a collision is detected
-        for drawables in drawable:          # Iterate through the drawables group
-            drawables.draw(screen)          # Draw each group member on the screen
+                sys.exit()                      # Exit the game if a collision is detected
+            for shot in shots:
+                if shot.collides_with(asteroid):
+                    log_event("asteroid_shot")
+                    asteroid.split()             # Remove the asteroid from all groups
+                    shot.kill()                 # Remove the shot from all groups
+        for drawables in drawable:              # Iterate through the drawables group
+            drawables.draw(screen)              # Draw each group member on the screen
 
-        milliseconds = clock.tick(60)       # Limit the frame rate to 60 FPS
-        dt = milliseconds / 1000.0          # Get the time since the last tick in seconds
+        milliseconds = clock.tick(60)           # Limit the frame rate to 60 FPS
+        dt = milliseconds / 1000.0              # Get the time since the last tick in seconds
 
-        pygame.display.flip()               # Update the display
+        pygame.display.flip()                   # Update the display
 
     
 
