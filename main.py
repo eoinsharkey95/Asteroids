@@ -1,11 +1,12 @@
 import pygame
 import sys
-from constants import SCREEN_WIDTH, SCREEN_HEIGHT, PLAYER_RADIUS, LINE_WIDTH
+from constants import *
 from logger import log_state, log_event
 from player import Player
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
 from shot import Shot
+from score import Score
 
 def main():
     pygame.init()               # Initialize all imported pygame modules
@@ -21,9 +22,14 @@ def main():
     Asteroid.containers = (asteroids, updatable, drawable)  # Add the Asteroid class to respective groups
     AsteroidField.containers = (updatable)                  # Add the AsteroidField class to the updatable group
     Shot.containers = (shots, updatable, drawable)          # Add the Shot class to the respective groups
+    Score.containers = (updatable, drawable)                # Add scoreboard class to respective groups
 
-    player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)            # Create a player instance at the center of the screen
-    asteroid_field = AsteroidField()                                # Create an instance of the AsteroidField class 
+    player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)    # Create a player instance at the center of the screen
+    asteroid_field = AsteroidField()                        # Create an instance of the AsteroidField class 
+    score = Score(
+                    SCREEN_WIDTH - SCORE_WIDTH - SCORE_OFFSET, 
+                    SCREEN_HEIGHT - SCORE_HEIGHT - SCORE_OFFSET
+                    )                                       # Create an instance of the scoreboard
     
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT)) # Create a window with the specified width and height
    
@@ -46,12 +52,14 @@ def main():
         for asteroid in asteroids:              # Check for collisions between the player and each asteroid
             if player.collides_with(asteroid):
                 log_event("player_hit")
-                print("Game over!")
+                print(f"Game over! Score was {score.score_message}")
                 sys.exit()                      # Exit the game if a collision is detected
+            
             for shot in shots:
                 if shot.collides_with(asteroid):
                     log_event("asteroid_shot")
-                    asteroid.split()             # Remove the asteroid from all groups
+                    asteroid.split()            # Remove the asteroid from all groups
+                    score.increase()            # Adds to the score
                     shot.kill()                 # Remove the shot from all groups
         for drawables in drawable:              # Iterate through the drawables group
             drawables.draw(screen)              # Draw each group member on the screen

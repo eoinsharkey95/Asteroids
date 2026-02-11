@@ -3,13 +3,12 @@ from circleshape import CircleShape
 from constants import *
 from shot import Shot
 
-
-
 class Player(CircleShape):
     def __init__(self, x, y):
         super().__init__(x, y, PLAYER_RADIUS)
         self.rotation = 0
         self.shot_cooldown_timer = 0
+        self.score_total = 0
 
     def triangle(self):
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
@@ -52,10 +51,10 @@ class Player(CircleShape):
         
         self.shot_cooldown_timer -= dt
             
-
     def shoot(self):
         shot = Shot(self.position[0], self.position[1], SHOT_RADIUS)
         shot.velocity = pygame.Vector2(0, 1).rotate(self.rotation) * PLAYER_SHOOT_SPEED
+
     
 
         
