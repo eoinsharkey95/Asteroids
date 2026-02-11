@@ -6,12 +6,13 @@ from player import Player
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
 from shot import Shot
-from score import Score
+from counter import Counter
 
 def main():
     pygame.init()               # Initialize all imported pygame modules
     clock = pygame.time.Clock() # Create a clock object to manage the frame rate
     dt = 0                      # variable for time between frames
+    dt_lives = 0                        # variable for immunity time
 
     updatable = pygame.sprite.Group()     # Create an empty group for updatable sprites
     drawable = pygame.sprite.Group()      # Create an empty group for drawable sprites
@@ -22,14 +23,20 @@ def main():
     Asteroid.containers = (asteroids, updatable, drawable)  # Add the Asteroid class to respective groups
     AsteroidField.containers = (updatable)                  # Add the AsteroidField class to the updatable group
     Shot.containers = (shots, updatable, drawable)          # Add the Shot class to the respective groups
-    Score.containers = (updatable, drawable)                # Add scoreboard class to respective groups
+    Counter.containers = (drawable)                         # Add UI Features class to respective groups
 
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)    # Create a player instance at the center of the screen
     asteroid_field = AsteroidField()                        # Create an instance of the AsteroidField class 
-    score = Score(
-                    SCREEN_WIDTH - SCORE_WIDTH - SCORE_OFFSET, 
-                    SCREEN_HEIGHT - SCORE_HEIGHT - SCORE_OFFSET
-                    )                                       # Create an instance of the scoreboard
+    score = Counter(                                        # Create an instance of the scoreboard and initialise
+        SCREEN_WIDTH - BOX_WIDTH / 2 - EDGE_OFFSET,
+        SCREEN_HEIGHT - BOX_HEIGHT / 2 - EDGE_OFFSET,
+        "SCORE", 0
+    )                                       
+    lives = Counter(                                        # Create an instance of the Life counter and initialise
+        SCREEN_WIDTH - BOX_WIDTH / 2 - EDGE_OFFSET,
+        SCREEN_HEIGHT - 3* BOX_HEIGHT / 2 - 2 * EDGE_OFFSET,
+        "LIVES", 3
+    )
     
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT)) # Create a window with the specified width and height
    
@@ -51,9 +58,14 @@ def main():
         updatable.update(dt)                    # Update the updatables group members state
         for asteroid in asteroids:              # Check for collisions between the player and each asteroid
             if player.collides_with(asteroid):
-                log_event("player_hit")
-                print(f"Game over! Score was {score.score_message}")
-                sys.exit()                      # Exit the game if a collision is detected
+                if dt_lives < 0:
+                    log_event("player_hit")
+                    if lives.number > 1:
+                        lives.decrease()
+                        dt_lives = IMMUNITY_TIME
+                    else:
+                        print(f"Game over! Score was {score.message}")
+                        sys.exit()                      # Exit the game if a collision is detected
             
             for shot in shots:
                 if shot.collides_with(asteroid):
@@ -66,7 +78,8 @@ def main():
 
         milliseconds = clock.tick(60)           # Limit the frame rate to 60 FPS
         dt = milliseconds / 1000.0              # Get the time since the last tick in seconds
-
+        dt_lives -= dt
+        print(f"dt_lives = {dt_lives}")
         pygame.display.flip()                   # Update the display
 
     
